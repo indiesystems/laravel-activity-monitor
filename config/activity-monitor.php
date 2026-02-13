@@ -95,7 +95,15 @@ return [
         'prefix' => 'activity-monitor',
         'middleware' => ['web', 'auth'],
         'name_prefix' => 'activity-monitor.',
+        'gate' => null, // Gate name to check (e.g. 'view-activity-monitor'). Null = no gate check.
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pagination
+    |--------------------------------------------------------------------------
+    */
+    'per_page' => 25,
 
     /*
     |--------------------------------------------------------------------------

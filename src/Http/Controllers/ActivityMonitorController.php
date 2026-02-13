@@ -4,23 +4,40 @@ namespace IndieSystems\ActivityMonitor\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 
 class ActivityMonitorController extends Controller
 {
+    public function __construct()
+    {
+        $gate = config('activity-monitor.routes.gate');
+
+        if ($gate) {
+            $this->middleware(function ($request, $next) use ($gate) {
+                if (Gate::denies($gate)) {
+                    abort(403);
+                }
+                return $next($request);
+            });
+        }
+    }
+
     /**
      * Display a paginated, filterable list of activities.
      */
     public function index(Request $request)
     {
         $modelClass = config('activity-monitor.activity_model', \IndieSystems\ActivityMonitor\Models\Activity::class);
-        $query = $modelClass::query();
+        $query = $modelClass::with(['causer', 'subject']);
 
-        // Sorting (whitelist to prevent SQL injection)
+        // Sorting (whitelist column AND direction)
         $sortable = ['id', 'log_name', 'event', 'created_at'];
+        $dir = in_array($request->input('dir'), ['asc', 'desc']) ? $request->input('dir') : 'desc';
+
         if ($request->filled('sort') && in_array($request->input('sort'), $sortable)) {
-            $query->orderBy($request->input('sort'), $request->input('dir', 'desc'));
+            $query->orderBy($request->input('sort'), $dir);
         } else {
-            $query->orderBy('created_at', 'DESC');
+            $query->orderBy('created_at', 'desc');
         }
 
         if ($request->filled('log_name')) {
@@ -51,15 +68,16 @@ class ActivityMonitorController extends Controller
             });
         }
 
-        $collection = $query->paginate(25)->withQueryString();
+        $perPage = config('activity-monitor.per_page', 25);
+        $collection = $query->paginate($perPage)->withQueryString();
 
-        // Build filter options
-        $logNames = $modelClass::distinct()->pluck('log_name')->filter()->sort()->values();
-        $events = $modelClass::distinct()->whereNotNull('event')->pluck('event')->sort()->values();
+        // Build filter options from a lightweight query
+        $logNames = $modelClass::query()->distinct()->pluck('log_name')->filter()->sort()->values();
+        $events = $modelClass::query()->distinct()->whereNotNull('event')->pluck('event')->sort()->values();
 
         $tenants = collect();
         if (config('activity-monitor.tenant.enabled')) {
-            $tenantIds = $modelClass::distinct()->whereNotNull('tenant_id')->pluck('tenant_id');
+            $tenantIds = $modelClass::query()->distinct()->whereNotNull('tenant_id')->pluck('tenant_id');
             $tenants = $this->resolveTenantNames($tenantIds);
         }
 
@@ -89,7 +107,7 @@ class ActivityMonitorController extends Controller
     public function show(int $id)
     {
         $modelClass = config('activity-monitor.activity_model', \IndieSystems\ActivityMonitor\Models\Activity::class);
-        $activity = $modelClass::findOrFail($id);
+        $activity = $modelClass::with(['causer', 'subject'])->findOrFail($id);
 
         return view('activity-monitor::activity-monitor.show', [
             'model' => $activity,
@@ -98,11 +116,9 @@ class ActivityMonitorController extends Controller
 
     /**
      * Resolve tenant IDs to display names.
-     * Override this method or bind a custom controller to customize tenant resolution.
      */
     protected function resolveTenantNames($tenantIds)
     {
-        // Try stancl/tenancy Tenant model
         if (class_exists(\Stancl\Tenancy\Tenancy::class)) {
             $tenantModel = config('tenancy.tenant_model', \App\Models\Tenant::class);
             if (class_exists($tenantModel)) {
@@ -110,7 +126,6 @@ class ActivityMonitorController extends Controller
             }
         }
 
-        // Fallback: return IDs as both key and value
         return $tenantIds->mapWithKeys(fn ($id) => [$id => $id]);
     }
 }

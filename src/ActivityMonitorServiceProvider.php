@@ -58,18 +58,11 @@ class ActivityMonitorServiceProvider extends ServiceProvider
         }
 
         $events = $this->app['events'];
-        $listener = $this->app->make(LogAuthenticationEvents::class);
 
-        $mapping = [
-            Login::class => 'handleLogin',
-            Logout::class => 'handleLogout',
-            Failed::class => 'handleFailed',
-            PasswordReset::class => 'handlePasswordReset',
-        ];
-
-        foreach ($mapping as $event => $method) {
-            $events->listen($event, [$listener, $method]);
-        }
+        $events->listen(Login::class, [LogAuthenticationEvents::class, 'handleLogin']);
+        $events->listen(Logout::class, [LogAuthenticationEvents::class, 'handleLogout']);
+        $events->listen(Failed::class, [LogAuthenticationEvents::class, 'handleFailed']);
+        $events->listen(PasswordReset::class, [LogAuthenticationEvents::class, 'handlePasswordReset']);
     }
 
     protected function registerTokenObserver(): void

@@ -43,14 +43,7 @@ class Activity extends SpatieActivity
             return '-';
         }
 
-        try {
-            if ($this->subject) {
-                return (new \ReflectionClass($this->subject))->getShortName();
-            }
-            return class_basename($this->subject_type);
-        } catch (\Exception $e) {
-            return class_basename($this->subject_type);
-        }
+        return class_basename($this->subject_type);
     }
 
     /**
