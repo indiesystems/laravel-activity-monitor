@@ -1,0 +1,38 @@
+{
+    "name": "indiesystems/laravel-activity-monitor",
+    "description": "A comprehensive activity monitoring and security audit layer for Laravel, built on top of spatie/laravel-activitylog.",
+    "keywords": ["laravel", "activity-log", "audit", "monitoring", "security", "multi-tenant"],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "IndieSystems",
+            "email": "packages@indiesystems.dev"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/support": "^10.0|^11.0|^12.0",
+        "illuminate/database": "^10.0|^11.0|^12.0",
+        "illuminate/auth": "^10.0|^11.0|^12.0",
+        "spatie/laravel-activitylog": "^4.7"
+    },
+    "suggest": {
+        "laravel/sanctum": "Required for token activity logging (LogsTokenActivity trait, PersonalAccessTokenObserver, ScanSuspiciousTokenUsage command)",
+        "stancl/tenancy": "Required for multi-tenant support (automatic tenant_id on activity logs)"
+    },
+    "autoload": {
+        "psr-4": {
+            "IndieSystems\\ActivityMonitor\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "IndieSystems\\ActivityMonitor\\ActivityMonitorServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
