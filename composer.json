@@ -6,10 +6,17 @@
     "type": "library",
     "authors": [
         {
-            "name": "IndieSystems",
-            "email": "packages@indiesystems.dev"
+            "name": "Chris Dimas",
+            "email": "chris@indie.systems",
+            "homepage": "https://indie.systems",
+            "role": "Developer"
         }
     ],
+    "homepage": "https://github.com/indiesystems/laravel-activity-monitor",
+    "support": {
+        "issues": "https://github.com/indiesystems/laravel-activity-monitor/issues",
+        "source": "https://github.com/indiesystems/laravel-activity-monitor"
+    },
     "require": {
         "php": "^8.1",
         "illuminate/support": "^10.0|^11.0|^12.0",
