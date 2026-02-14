@@ -13,30 +13,30 @@ class ActivityMonitorServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/activity-monitor.php', 'activity-monitor');
+        $this->mergeConfigFrom(__DIR__ . '/config/activity-monitor.php', 'activity-monitor');
     }
 
     public function boot(): void
     {
         $this->publishes([
-            __DIR__ . '/../config/activity-monitor.php' => config_path('activity-monitor.php'),
+            __DIR__ . '/config/activity-monitor.php' => config_path('activity-monitor.php'),
         ], 'activity-monitor-config');
 
         $this->publishes([
-            __DIR__ . '/../database/migrations/' => database_path('migrations'),
+            __DIR__ . '/database/migrations/' => database_path('migrations'),
         ], 'activity-monitor-migrations');
 
         $this->publishes([
-            __DIR__ . '/../resources/views/' => resource_path('views/vendor/activity-monitor'),
+            __DIR__ . '/resources/views/' => resource_path('views/vendor/activity-monitor'),
         ], 'activity-monitor-views');
 
-        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'activity-monitor');
+        $this->loadViewsFrom(__DIR__ . '/resources/views', 'activity-monitor');
 
         if (config('activity-monitor.routes.enabled', true)) {
-            $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+            $this->loadRoutesFrom(__DIR__ . '/routes/web.php');
         }
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadMigrationsFrom(__DIR__ . '/database/migrations');
 
         $this->commands([
             Commands\InstallActivityMonitor::class,
